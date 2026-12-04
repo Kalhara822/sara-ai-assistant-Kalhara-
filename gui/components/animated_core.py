@@ -224,8 +224,7 @@ class AnimatedAICore(ctk.CTkFrame):
 
         # Top Cyborg HUD Telemetry Strip
         self._hud_top = ctk.CTkFrame(
-            self, fg_color=Theme.BG_DARK, corner_radius=8,
-            border_width=1, border_color=Theme.BORDER_CYBER, height=28
+            self, fg_color=Theme.BG_DARK, corner_radius=8, height=28
         )
         self._hud_top.pack(fill="x", padx=12, pady=(4, 0))
         self._hud_top.pack_propagate(False)
@@ -271,22 +270,18 @@ class AnimatedAICore(ctk.CTkFrame):
         self.arc_reactor.set_status(status)
         s = status.upper()
         if s == "THINKING":
-            self._hud_top.configure(border_color="#FF1744")
             self._core_tag.configure(text_color="#FF1744")
             self._pulse_tag.configure(text="OVERDRIVE", text_color="#FF1744")
             self._hud_bottom.configure(text="[ NEURAL LINK: DEEP ANALYSIS // RED ]", text_color="#FF5252")
         elif s == "LISTENING":
-            self._hud_top.configure(border_color=Theme.SUCCESS)
             self._core_tag.configure(text_color=Theme.SUCCESS)
             self._pulse_tag.configure(text="AUDIO IN", text_color=Theme.SUCCESS)
             self._hud_bottom.configure(text="[ AUDIO CAPTURE: ACTIVE ]", text_color=Theme.SUCCESS)
         elif s == "SPEAKING":
-            self._hud_top.configure(border_color=Theme.CYAN_ACCENT)
             self._core_tag.configure(text_color=Theme.CYAN_ACCENT)
             self._pulse_tag.configure(text="VOICE OUT", text_color=Theme.CYAN_ACCENT)
             self._hud_bottom.configure(text="[ VOCAL SYNTHESIS: SARA ]", text_color=Theme.CYAN_ACCENT)
         else:
-            self._hud_top.configure(border_color=Theme.BORDER_CYBER)
             self._core_tag.configure(text_color=Theme.CYAN_ACCENT)
             self._pulse_tag.configure(text="SYNC: 99.8%", text_color=Theme.SUCCESS)
             self._hud_bottom.configure(text="[ NEURAL LINK: STANDBY // VOICE: SARA ]", text_color=Theme.TEXT_MUTED)

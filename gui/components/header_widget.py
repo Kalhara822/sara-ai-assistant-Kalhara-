@@ -15,8 +15,6 @@ class HeaderWidget(ctk.CTkFrame):
             master,
             fg_color=Theme.CARD_BG,
             corner_radius=Theme.CORNER_RADIUS,
-            border_width=1,
-            border_color=Theme.CYAN_ACCENT,
             height=62,
             **kwargs
         )
@@ -43,8 +41,6 @@ class HeaderWidget(ctk.CTkFrame):
             text="● ONLINE",
             font=Theme.FONT_STATUS,
             fg_color=Theme.BG_DARK,
-            border_width=1,
-            border_color=Theme.BORDER_CYBER,
             text_color=Theme.CYAN_ACCENT,
             hover=False,
             height=28,
@@ -61,8 +57,6 @@ class HeaderWidget(ctk.CTkFrame):
             corner_radius=14,
             fg_color=Theme.BG_DARK,
             hover_color=Theme.SURFACE,
-            border_width=1,
-            border_color=Theme.BORDER_CYBER,
             text_color=Theme.CYAN_ACCENT,
             font=ctk.CTkFont(family=Theme.FONT_MONO, size=11, weight="bold"),
             command=self._toggle_mute
@@ -110,14 +104,12 @@ class HeaderWidget(ctk.CTkFrame):
         if self._is_muted:
             self.voice_badge.configure(
                 text="🔇 VOICE: OFF",
-                text_color=Theme.ALERT_WARN,
-                border_color=Theme.ALERT_WARN
+                text_color=Theme.ALERT_WARN
             )
         else:
             self.voice_badge.configure(
                 text="🔊 VOICE: ON",
-                text_color=Theme.CYAN_ACCENT,
-                border_color=Theme.BORDER_CYBER
+                text_color=Theme.CYAN_ACCENT
             )
         if self._on_mute_toggle:
             self._on_mute_toggle(self._is_muted)
@@ -133,19 +125,15 @@ class HeaderWidget(ctk.CTkFrame):
         self.after(duration_ms, lambda: self.notice_label.configure(text=""))
 
     def set_status(self, status: str):
-        """Update active status badge string and Cyborg HUD header border color."""
+        """Update active status badge string and color."""
         if status == "LISTENING":
-            self.status_badge.configure(text="● LISTENING", text_color=Theme.SUCCESS, border_color=Theme.SUCCESS)
-            self.configure(border_color=Theme.SUCCESS)
+            self.status_badge.configure(text="● LISTENING", text_color=Theme.SUCCESS)
         elif status == "THINKING":
-            self.status_badge.configure(text="● THINKING", text_color="#FF1744", border_color="#FF1744")
-            self.configure(border_color="#FF1744")
+            self.status_badge.configure(text="● THINKING", text_color="#FF1744")
         elif status == "SPEAKING":
-            self.status_badge.configure(text="● SPEAKING", text_color=Theme.CYAN_ACCENT, border_color=Theme.CYAN_ACCENT)
-            self.configure(border_color=Theme.CYAN_ACCENT)
+            self.status_badge.configure(text="● SPEAKING", text_color=Theme.CYAN_ACCENT)
         else:
-            self.status_badge.configure(text="● ONLINE", text_color=Theme.CYAN_ACCENT, border_color=Theme.BORDER_CYBER)
-            self.configure(border_color=Theme.CYAN_ACCENT)
+            self.status_badge.configure(text="● ONLINE", text_color=Theme.CYAN_ACCENT)
 
     def _update_clock(self):
         """Tick digital clock once per second."""

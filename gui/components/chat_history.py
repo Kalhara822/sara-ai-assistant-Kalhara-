@@ -14,8 +14,6 @@ class ChatHistoryView(ctk.CTkScrollableFrame):
     def __init__(self, master, on_speak_message: Optional[Callable[[str], None]] = None, **kwargs):
         kwargs.setdefault('fg_color', Theme.BG_DARK)
         kwargs.setdefault('corner_radius', Theme.CORNER_RADIUS)
-        kwargs.setdefault('border_width', 1)
-        kwargs.setdefault('border_color', Theme.BORDER_CYBER)
         super().__init__(master, **kwargs)
         self._on_speak_message = on_speak_message
         self._welcome_shown = False
@@ -42,8 +40,6 @@ class ChatHistoryView(ctk.CTkScrollableFrame):
 
         bubble_bg = "#0E294B" if is_user else Theme.SURFACE
         text_color = Theme.TEXT_MAIN
-        border_w = 1
-        border_col = Theme.BLUE_ACCENT if is_user else Theme.CYAN_ACCENT
 
         # Anchor wrapper to align bubble left or right
         anchor_frame = ctk.CTkFrame(msg_frame, fg_color="transparent")
@@ -53,9 +49,7 @@ class ChatHistoryView(ctk.CTkScrollableFrame):
         bubble = ctk.CTkFrame(
             anchor_frame,
             fg_color=bubble_bg,
-            corner_radius=Theme.CORNER_RADIUS,
-            border_width=border_w,
-            border_color=border_col
+            corner_radius=Theme.CORNER_RADIUS
         )
         if is_user:
             bubble.pack(side="right", padx=(70, 0))

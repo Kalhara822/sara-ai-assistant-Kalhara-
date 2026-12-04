@@ -21,8 +21,6 @@ class TypingInputArea(ctk.CTkFrame):
             master,
             fg_color=Theme.CARD_BG,
             corner_radius=Theme.CORNER_RADIUS,
-            border_width=1,
-            border_color=Theme.CYAN_ACCENT,
             height=60,
             **kwargs
         )

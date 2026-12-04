@@ -116,9 +116,7 @@ class SARAMainWindow(ctk.CTk):
         self.left_pane = ctk.CTkFrame(
             self,
             fg_color=Theme.CARD_BG,
-            corner_radius=Theme.CORNER_RADIUS,
-            border_width=1,
-            border_color=Theme.BORDER_CYBER
+            corner_radius=Theme.CORNER_RADIUS
         )
         self.left_pane.grid(row=2, column=0, padx=(Theme.PADDING_MEDIUM, Theme.PADDING_SMALL), pady=0, sticky="nsew")
         self.left_pane.rowconfigure(1, weight=1)
@@ -185,9 +183,7 @@ class SARAMainWindow(ctk.CTk):
             self,
             on_speak_message=self._speak_chat_text,
             fg_color=Theme.CARD_BG,
-            corner_radius=Theme.CORNER_RADIUS,
-            border_width=1,
-            border_color=Theme.BORDER_CYBER
+            corner_radius=Theme.CORNER_RADIUS
         )
         self.chat_view.grid(row=2, column=1, padx=(Theme.PADDING_SMALL, Theme.PADDING_MEDIUM), pady=0, sticky="nsew")
 
@@ -364,7 +360,7 @@ class SARAMainWindow(ctk.CTk):
             self.waveform_widget.set_active(False)
 
     def set_ai_status(self, status: str):
-        """Update system status and Cyborg HUD border glow across all widgets."""
+        """Update system status across all HUD widgets."""
         if status != "LISTENING" and hasattr(self, "input_area"):
             self.input_area.reset_mic_state()
         self.header.set_status(status)
@@ -375,18 +371,3 @@ class SARAMainWindow(ctk.CTk):
             self.waveform_widget.set_active(True)
         else:
             self.waveform_widget.set_active(False)
-
-        # Cyborg HUD panel border glow
-        if status == "THINKING":
-            border_col = "#FF1744"
-        elif status == "LISTENING":
-            border_col = Theme.SUCCESS
-        elif status == "SPEAKING":
-            border_col = Theme.CYAN_ACCENT
-        else:
-            border_col = Theme.BORDER_CYBER
-
-        if hasattr(self, "left_pane"):
-            self.left_pane.configure(border_color=border_col)
-        if hasattr(self, "chat_view"):
-            self.chat_view.configure(border_color=border_col)

@@ -15,8 +15,6 @@ class QuickActionsBar(ctk.CTkFrame):
             master,
             fg_color=Theme.CARD_BG,
             corner_radius=Theme.CORNER_RADIUS,
-            border_width=1,
-            border_color=Theme.BORDER_CYBER,
             **kwargs
         )
         self.on_action_clicked = on_action_clicked
