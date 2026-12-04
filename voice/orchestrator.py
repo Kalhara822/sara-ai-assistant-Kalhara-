@@ -86,6 +86,10 @@ class VoiceOrchestrator:
 
         self.tts.speak(text, on_start=_on_start, on_complete=_on_done)
 
+    def stop_listening(self) -> None:
+        """Cancel an active manual listen cycle."""
+        self.stt.cancel_listen()
+
     def stop_speaking(self) -> None:
         """Interrupt current speech."""
         self.tts.stop()

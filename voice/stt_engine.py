@@ -165,7 +165,12 @@ class WhisperSTTEngine(BaseSTTEngine):
         self._silence_dur = config.voice.SILENCE_DURATION_SEC
         self._is_loaded = False
         self._loading_lock = threading.Lock()
+        self._cancel_event = threading.Event()
         logger.info("WhisperSTTEngine created. Model will load on first use.")
+
+    def cancel_listen(self) -> None:
+        """Cancel an active listen_and_transcribe() call."""
+        self._cancel_event.set()
 
     def _ensure_model_loaded(self) -> bool:
         """Lazy-load Whisper model on first transcription request."""
@@ -200,10 +205,12 @@ class WhisperSTTEngine(BaseSTTEngine):
             return None
 
         try:
+            self._cancel_event.clear()
             logger.info("STT: Listening for speech...")
             audio_frames = []
             silence_frames = 0
-            silence_threshold = 0.01  # RMS amplitude threshold
+            speech_detected = False
+            silence_threshold = 0.005  # RMS amplitude threshold (works with quiet laptop mics)
             silence_limit = int(self._silence_dur * self._sample_rate / 512)
 
             def audio_callback(indata, frames, time_info, status):
@@ -219,9 +226,9 @@ class WhisperSTTEngine(BaseSTTEngine):
                 blocksize=512,
                 callback=audio_callback
             ):
-                # Record until prolonged silence
+                # Record until speech ends or user cancels
                 recorded_chunks = 0
-                while True:
+                while not self._cancel_event.is_set():
                     sd.sleep(50)
                     recorded_chunks += 1
 
@@ -232,23 +239,32 @@ class WhisperSTTEngine(BaseSTTEngine):
                     if len(audio_frames) > 0:
                         recent = audio_frames[-1]
                         rms = float(np.sqrt(np.mean(recent ** 2)))
-                        if rms < silence_threshold:
-                            silence_frames += 1
-                        else:
+                        if rms >= silence_threshold:
+                            speech_detected = True
                             silence_frames = 0
+                        elif speech_detected:
+                            silence_frames += 1
 
-                        if silence_frames >= silence_limit:
+                        # Stop after trailing silence once user has started speaking
+                        if speech_detected and silence_frames >= silence_limit:
+                            break
+
+                        # Wait up to 6 seconds for speech to begin if silent
+                        if not speech_detected and recorded_chunks > 120:
                             break
 
                         # Safety max recording: 15 seconds
                         if recorded_chunks > 300:
                             break
 
-            if not audio_frames:
+            if self._cancel_event.is_set() or not audio_frames or not speech_detected:
                 return None
 
-            # Concatenate and transcribe
+            # Concatenate, normalize quiet mic audio, and transcribe
             audio_data = np.concatenate(audio_frames, axis=0).flatten()
+            peak = float(np.max(np.abs(audio_data)))
+            if peak > 0.001:
+                audio_data = audio_data * min(0.9 / peak, 10.0)
             duration = len(audio_data) / self._sample_rate
             logger.info(f"STT: Transcribing {duration:.1f}s of audio...")
 

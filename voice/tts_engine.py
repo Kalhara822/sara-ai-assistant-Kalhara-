@@ -23,11 +23,19 @@ except ImportError as _e:
     logger.warning(f"TTS dependency missing ({_e}). Install: pip install edge-tts sounddevice soundfile")
 
 try:
+    import pythoncom
+    import win32com.client
+    HAS_SAPI = True
+except ImportError:
+    HAS_SAPI = False
+
+try:
     import pyttsx3
     HAS_PYTTSX3 = True
 except ImportError:
     HAS_PYTTSX3 = False
-    logger.warning("pyttsx3 not installed. Offline TTS fallback unavailable.")
+    if not HAS_SAPI:
+        logger.warning("Neither pywin32 SAPI nor pyttsx3 installed. Offline TTS fallback unavailable.")
 
 
 class EdgeTTSEngine(BaseTTSEngine):
@@ -56,8 +64,10 @@ class EdgeTTSEngine(BaseTTSEngine):
         self._rate = profile["rate"]
         self._pitch = profile["pitch"]
         self._is_speaking = False
+        self._edge_disabled = False
         self._stop_event = threading.Event()
         self._speak_thread: Optional[threading.Thread] = None
+        self._sapi_voice = None
         logger.info(f"EdgeTTSEngine initialized with exclusive SARA female voice ({self._voice})")
 
     @property
@@ -90,9 +100,12 @@ class EdgeTTSEngine(BaseTTSEngine):
     ) -> None:
         """
         Speak text asynchronously in a background thread.
-        Tries Edge TTS (online, high quality) first; falls back to pyttsx3 (offline) on failure.
+        Tries Edge TTS (online, high quality) first; falls back to Windows SAPI5 / pyttsx3 (offline) on failure.
         Calls on_start() before playback and on_complete() after.
         """
+        if not text or not text.strip():
+            return
+
         if self._is_speaking:
             self.stop()
 
@@ -104,19 +117,54 @@ class EdgeTTSEngine(BaseTTSEngine):
                 on_start()
             spoken = False
             # --- Attempt 1: Edge TTS (online, premium quality) ---
-            if HAS_EDGE_TTS:
+            if HAS_EDGE_TTS and not self._edge_disabled:
                 try:
                     asyncio.run(self._synthesize_and_play(text))
                     spoken = True
                 except Exception as e:
-                    logger.warning(f"Edge TTS failed (network issue?): {e}. Falling back to offline TTS.")
-            # --- Attempt 2: pyttsx3 offline fallback ---
-            if not spoken:
+                    self._edge_disabled = True
+                    logger.warning(f"Edge TTS unavailable ({e}). Switching to offline SARA female voice (Zira).")
+
+            # --- Attempt 2: Windows SAPI5 COM (100% offline, thread-safe with CoInitialize) ---
+            if not spoken and not self._stop_event.is_set() and HAS_SAPI:
+                sapi = None
+                try:
+                    pythoncom.CoInitialize()
+                    sapi = win32com.client.Dispatch("SAPI.SpVoice")
+                    voices = sapi.GetVoices()
+                    for i in range(voices.Count):
+                        v = voices.Item(i)
+                        desc = v.GetDescription().lower()
+                        if "zira" in desc or "hazel" in desc or "female" in desc or "eva" in desc:
+                            sapi.Voice = v
+                            break
+                    sapi.Rate = 1
+                    self._sapi_voice = sapi
+                    # SVSFlagsAsync = 1 so we can poll _stop_event and interrupt cleanly
+                    sapi.Speak(text, 1)
+                    while not sapi.WaitUntilDone(100):
+                        if self._stop_event.is_set():
+                            sapi.Speak("", 2)  # SVSFPurgeBeforeSpeak
+                            break
+                    spoken = True
+                    logger.info("Spoke via Windows SAPI5 offline female voice.")
+                except Exception as e:
+                    logger.error(f"Windows SAPI5 TTS failed: {e}", exc_info=True)
+                finally:
+                    self._sapi_voice = None
+                    if sapi is not None:
+                        del sapi
+                    try:
+                        pythoncom.CoUninitialize()
+                    except Exception:
+                        pass
+
+            # --- Attempt 3: pyttsx3 fallback ---
+            if not spoken and not self._stop_event.is_set():
                 if HAS_PYTTSX3:
                     try:
                         engine = pyttsx3.init()
                         engine.setProperty("rate", 175)
-                        # Try to pick a female voice
                         voices = engine.getProperty("voices")
                         for v in voices:
                             if "female" in v.name.lower() or "zira" in v.name.lower() or "hazel" in v.name.lower():
@@ -130,7 +178,7 @@ class EdgeTTSEngine(BaseTTSEngine):
                     except Exception as e:
                         logger.error(f"pyttsx3 offline TTS also failed: {e}", exc_info=True)
                 else:
-                    logger.error("No TTS engine available (edge-tts offline, pyttsx3 not installed).")
+                    logger.error("No TTS engine available.")
             self._is_speaking = False
             if on_complete:
                 on_complete()

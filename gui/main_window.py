@@ -54,8 +54,8 @@ class SARAMainWindow(ctk.CTk):
 
         # Initialize Voice Orchestrator
         self._voice = VoiceOrchestrator(
-            on_command_received=self._handle_user_command,
-            on_status_change=lambda s: self.after(0, lambda: self.set_ai_status(s)),
+            on_command_received=lambda t: self.after(0, lambda cmd=t: self._handle_user_command(cmd)),
+            on_status_change=lambda s: self.after(0, lambda st=s: self.set_ai_status(st)),
             on_audio_level=None
         )
 
@@ -329,15 +329,19 @@ class SARAMainWindow(ctk.CTk):
         """Handle voice microphone button click — triggers real listen cycle."""
         if self.input_area.is_listening:
             # Start real voice listening
+            self.set_ai_status("LISTENING")
             self._voice.listen_once()
         else:
-            # Stop voice if toggled off
+            # Stop listening & speaking if toggled off
+            self._voice.stop_listening()
             self._voice.stop_speaking()
             self.set_ai_status("ONLINE")
             self.waveform_widget.set_active(False)
 
     def set_ai_status(self, status: str):
         """Update system status across all HUD widgets."""
+        if status != "LISTENING" and hasattr(self, "input_area"):
+            self.input_area.reset_mic_state()
         self.header.set_status(status)
         self.core_widget.set_status(status)
         if hasattr(self.waveform_widget, 'set_status'):

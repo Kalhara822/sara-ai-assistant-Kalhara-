@@ -101,3 +101,13 @@ class TypingInputArea(ctk.CTkFrame):
 
         if self.on_toggle_voice:
             self.on_toggle_voice()
+
+    def reset_mic_state(self):
+        """Reset microphone button back to idle state."""
+        if self.is_listening:
+            self.is_listening = False
+            self.mic_btn.configure(
+                text="🎙 VOICE",
+                fg_color=Theme.BG_DARK,
+                text_color=Theme.CYAN_ACCENT
+            )
