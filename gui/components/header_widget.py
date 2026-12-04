@@ -10,16 +10,20 @@ from gui.theme import Theme
 class HeaderWidget(ctk.CTkFrame):
     """Header bar with real-time status and digital clock."""
 
-    def __init__(self, master, on_voice_change=None, **kwargs):
+    def __init__(self, master, on_voice_change=None, on_mute_toggle=None, **kwargs):
         super().__init__(
             master,
             fg_color=Theme.CARD_BG,
             corner_radius=Theme.CORNER_RADIUS,
-            height=60,
+            border_width=1,
+            border_color=Theme.CYAN_ACCENT,
+            height=62,
             **kwargs
         )
         self.pack_propagate(False)
         self._on_voice_change = on_voice_change
+        self._on_mute_toggle = on_mute_toggle
+        self._is_muted = False
 
         # Left Section: Title & Status Indicator
         self.left_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -27,8 +31,8 @@ class HeaderWidget(ctk.CTkFrame):
 
         self.title_label = ctk.CTkLabel(
             self.left_frame,
-            text="SARA AI",
-            font=Theme.FONT_HEADER,
+            text="◈ S.A.R.A // CYBORG",
+            font=ctk.CTkFont(family=Theme.FONT_MONO, size=18, weight="bold"),
             text_color=Theme.CYAN_ACCENT
         )
         self.title_label.pack(side="left", padx=(0, Theme.PADDING_MEDIUM))
@@ -39,6 +43,8 @@ class HeaderWidget(ctk.CTkFrame):
             text="● ONLINE",
             font=Theme.FONT_STATUS,
             fg_color=Theme.BG_DARK,
+            border_width=1,
+            border_color=Theme.BORDER_CYBER,
             text_color=Theme.CYAN_ACCENT,
             hover=False,
             height=28,
@@ -46,16 +52,20 @@ class HeaderWidget(ctk.CTkFrame):
         )
         self.status_badge.pack(side="left")
 
-        # Voice Indicator Badge (Exclusive SARA Female Voice)
-        self.voice_badge = ctk.CTkLabel(
+        # Clickable Voice Mute/Unmute Toggle Badge
+        self.voice_badge = ctk.CTkButton(
             self.left_frame,
-            text="VOICE: SARA",
-            width=100,
+            text="🔊 VOICE: ON",
+            width=112,
             height=28,
             corner_radius=14,
             fg_color=Theme.BG_DARK,
+            hover_color=Theme.SURFACE,
+            border_width=1,
+            border_color=Theme.BORDER_CYBER,
             text_color=Theme.CYAN_ACCENT,
-            font=ctk.CTkFont(family=Theme.FONT_MONO, size=11, weight="bold")
+            font=ctk.CTkFont(family=Theme.FONT_MONO, size=11, weight="bold"),
+            command=self._toggle_mute
         )
         self.voice_badge.pack(side="left", padx=(Theme.PADDING_MEDIUM, 0))
 
@@ -94,6 +104,24 @@ class HeaderWidget(ctk.CTkFrame):
         self._is_running = True
         self._update_clock()
 
+    def _toggle_mute(self):
+        """Toggle SARA auto-speak voice output on/off."""
+        self._is_muted = not self._is_muted
+        if self._is_muted:
+            self.voice_badge.configure(
+                text="🔇 VOICE: OFF",
+                text_color=Theme.ALERT_WARN,
+                border_color=Theme.ALERT_WARN
+            )
+        else:
+            self.voice_badge.configure(
+                text="🔊 VOICE: ON",
+                text_color=Theme.CYAN_ACCENT,
+                border_color=Theme.BORDER_CYBER
+            )
+        if self._on_mute_toggle:
+            self._on_mute_toggle(self._is_muted)
+
     def _on_voice_selected(self, choice: str = "default"):
         """SARA operates exclusively with her dedicated female voice."""
         if self._on_voice_change:
@@ -105,15 +133,19 @@ class HeaderWidget(ctk.CTkFrame):
         self.after(duration_ms, lambda: self.notice_label.configure(text=""))
 
     def set_status(self, status: str):
-        """Update active status badge string and color."""
+        """Update active status badge string and Cyborg HUD header border color."""
         if status == "LISTENING":
-            self.status_badge.configure(text="● LISTENING", text_color=Theme.SUCCESS)
+            self.status_badge.configure(text="● LISTENING", text_color=Theme.SUCCESS, border_color=Theme.SUCCESS)
+            self.configure(border_color=Theme.SUCCESS)
         elif status == "THINKING":
-            self.status_badge.configure(text="● THINKING", text_color="#FF1744")
+            self.status_badge.configure(text="● THINKING", text_color="#FF1744", border_color="#FF1744")
+            self.configure(border_color="#FF1744")
         elif status == "SPEAKING":
-            self.status_badge.configure(text="● SPEAKING", text_color=Theme.CYAN_ACCENT)
+            self.status_badge.configure(text="● SPEAKING", text_color=Theme.CYAN_ACCENT, border_color=Theme.CYAN_ACCENT)
+            self.configure(border_color=Theme.CYAN_ACCENT)
         else:
-            self.status_badge.configure(text="● ONLINE", text_color=Theme.CYAN_ACCENT)
+            self.status_badge.configure(text="● ONLINE", text_color=Theme.CYAN_ACCENT, border_color=Theme.BORDER_CYBER)
+            self.configure(border_color=Theme.CYAN_ACCENT)
 
     def _update_clock(self):
         """Tick digital clock once per second."""

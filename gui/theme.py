@@ -10,9 +10,11 @@ class Theme:
     # Core Colors
     BG_DARK       = config.ui.COLOR_BG_DARK
     CARD_BG       = config.ui.COLOR_CARD_BG
-    SURFACE       = "#1A2236"               # Slightly elevated above CARD_BG
+    SURFACE       = "#131F38"               # Elevated Cyborg Panel
+    BORDER_CYBER  = "#183354"               # Subtle Cyber Grid Border
     CYAN_ACCENT   = config.ui.COLOR_ACCENT_PRIMARY
     BLUE_ACCENT   = config.ui.COLOR_ACCENT_SECONDARY
+    VIOLET_ACCENT = "#A855F7"               # Cyber Violet Highlight
     TEXT_MAIN     = config.ui.COLOR_TEXT_PRIMARY
     TEXT_MUTED    = config.ui.COLOR_TEXT_MUTED
     ALERT_WARN    = config.ui.COLOR_ALERT_WARN

@@ -15,6 +15,8 @@ class TelemetryBar(ctk.CTkFrame):
             master,
             fg_color=Theme.CARD_BG,
             corner_radius=Theme.CORNER_RADIUS,
+            border_width=1,
+            border_color=Theme.BORDER_CYBER,
             **kwargs
         )
         
@@ -83,14 +85,17 @@ class TelemetryBar(ctk.CTkFrame):
                 self.cpu_val.configure(text=f"{cpu_pct:.1f}%", text_color="#FF1744")
                 self.cpu_bar.configure(progress_color="#FF1744")
                 self.cpu_title.configure(text="CPU [CRITICAL]", text_color="#FF1744")
+                self.configure(border_color="#FF1744")
             elif cpu_pct >= 75.0:
                 self.cpu_val.configure(text=f"{cpu_pct:.1f}%", text_color="#FF9E80")
                 self.cpu_bar.configure(progress_color="#FF9E80")
                 self.cpu_title.configure(text="CPU [HIGH]", text_color="#FF9E80")
+                self.configure(border_color="#FF9E80")
             else:
                 self.cpu_val.configure(text=f"{cpu_pct:.1f}%", text_color=Theme.CYAN_ACCENT)
                 self.cpu_bar.configure(progress_color=Theme.CYAN_ACCENT)
                 self.cpu_title.configure(text="CPU USAGE", text_color=Theme.TEXT_MUTED)
+                self.configure(border_color=Theme.BORDER_CYBER)
 
             # Update RAM with dynamic color
             mem_pct = mem_info.get('percent', 0.0)

@@ -20,16 +20,16 @@ class UIConfig:
     MIN_WIDTH: int = 1000
     MIN_HEIGHT: int = 650
 
-    # Color Palette (Dark Mode + Neon Cyan/Blue Accents)
-    COLOR_BG_DARK: str = "#0A0E1A"        # Deep Space Navy
-    COLOR_CARD_BG: str = "#121829"        # Elevated Surface
-    COLOR_ACCENT_PRIMARY: str = "#00E5FF" # Electric Cyan / JARVIS Core
-    COLOR_ACCENT_SECONDARY: str = "#0088FF" # Arc Reactor Blue
-    COLOR_TEXT_PRIMARY: str = "#E0F7FA"   # Cool Soft White
-    COLOR_TEXT_MUTED: str = "#64B5F6"     # Muted Cyan
-    COLOR_ALERT_WARN: str = "#FF9E80"     # Amber / Orange
-    COLOR_ALERT_DANGER: str = "#FF5252"   # Bright Red
-    COLOR_SUCCESS: str = "#00E676"        # Bright Green
+    # Color Palette (Dark Mode + Neon Cyan/Blue Cyborg HUD Accents)
+    COLOR_BG_DARK: str = "#060A14"        # Deep Cyber Obsidian
+    COLOR_CARD_BG: str = "#0D1526"        # Elevated Cyber Slate
+    COLOR_ACCENT_PRIMARY: str = "#00F0FF" # Neon Cyber Cyan
+    COLOR_ACCENT_SECONDARY: str = "#1E90FF" # Electric Plasma Blue
+    COLOR_TEXT_PRIMARY: str = "#E6FAFF"   # Crisp Cyber White
+    COLOR_TEXT_MUTED: str = "#68B5D8"     # Muted Cyber Cyan
+    COLOR_ALERT_WARN: str = "#FFB300"     # Cyber Amber
+    COLOR_ALERT_DANGER: str = "#FF1744"   # Crimson Red
+    COLOR_SUCCESS: str = "#00E676"        # Neon Matrix Green
 
     # Typography & Animation
     FONT_FAMILY_PRIMARY: str = "Segoe UI"

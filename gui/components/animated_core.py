@@ -217,25 +217,85 @@ class IronManArcReactor(ctk.CTkFrame):
         super().destroy()
 
 class AnimatedAICore(ctk.CTkFrame):
-    """Single large animated Arc Reactor HUD."""
+    """Cyborg Neural HUD wrapping the Iron Man Arc Reactor."""
 
     def __init__(self, master, size: int = 280, **kwargs):
         super().__init__(master, fg_color="transparent", **kwargs)
 
+        # Top Cyborg HUD Telemetry Strip
+        self._hud_top = ctk.CTkFrame(
+            self, fg_color=Theme.BG_DARK, corner_radius=8,
+            border_width=1, border_color=Theme.BORDER_CYBER, height=28
+        )
+        self._hud_top.pack(fill="x", padx=12, pady=(4, 0))
+        self._hud_top.pack_propagate(False)
+
+        self._core_tag = ctk.CTkLabel(
+            self._hud_top,
+            text="◈ CYBORG NEURAL CORE // MK-VII",
+            font=ctk.CTkFont(family=Theme.FONT_MONO, size=10, weight="bold"),
+            text_color=Theme.CYAN_ACCENT
+        )
+        self._core_tag.pack(side="left", padx=10)
+
+        self._pulse_tag = ctk.CTkLabel(
+            self._hud_top,
+            text="SYNC: 99.8%",
+            font=ctk.CTkFont(family=Theme.FONT_MONO, size=10),
+            text_color=Theme.SUCCESS
+        )
+        self._pulse_tag.pack(side="right", padx=10)
+
+        # Iron Man Arc Reactor (unchanged core geometry)
         self.arc_reactor = IronManArcReactor(
             self,
             size=size
         )
-
         self.arc_reactor.pack(
             expand=True,
             fill="both",
             padx=5,
-            pady=5
+            pady=2
         )
+
+        # Bottom Cyborg Neural Readout
+        self._hud_bottom = ctk.CTkLabel(
+            self,
+            text="[ NEURAL LINK: STANDBY // VOICE: SARA ]",
+            font=ctk.CTkFont(family=Theme.FONT_MONO, size=10),
+            text_color=Theme.TEXT_MUTED
+        )
+        self._hud_bottom.pack(pady=(0, 4))
 
     def set_status(self, status: str):
         self.arc_reactor.set_status(status)
+        s = status.upper()
+        if s == "THINKING":
+            self._hud_top.configure(border_color="#FF1744")
+            self._core_tag.configure(text_color="#FF1744")
+            self._pulse_tag.configure(text="OVERDRIVE", text_color="#FF1744")
+            self._hud_bottom.configure(text="[ NEURAL LINK: DEEP ANALYSIS // RED ]", text_color="#FF5252")
+        elif s == "LISTENING":
+            self._hud_top.configure(border_color=Theme.SUCCESS)
+            self._core_tag.configure(text_color=Theme.SUCCESS)
+            self._pulse_tag.configure(text="AUDIO IN", text_color=Theme.SUCCESS)
+            self._hud_bottom.configure(text="[ AUDIO CAPTURE: ACTIVE ]", text_color=Theme.SUCCESS)
+        elif s == "SPEAKING":
+            self._hud_top.configure(border_color=Theme.CYAN_ACCENT)
+            self._core_tag.configure(text_color=Theme.CYAN_ACCENT)
+            self._pulse_tag.configure(text="VOICE OUT", text_color=Theme.CYAN_ACCENT)
+            self._hud_bottom.configure(text="[ VOCAL SYNTHESIS: SARA ]", text_color=Theme.CYAN_ACCENT)
+        else:
+            self._hud_top.configure(border_color=Theme.BORDER_CYBER)
+            self._core_tag.configure(text_color=Theme.CYAN_ACCENT)
+            self._pulse_tag.configure(text="SYNC: 99.8%", text_color=Theme.SUCCESS)
+            self._hud_bottom.configure(text="[ NEURAL LINK: STANDBY // VOICE: SARA ]", text_color=Theme.TEXT_MUTED)
 
     def set_conversation_active(self, active: bool):
         self.arc_reactor.set_conversation_active(active)
+
+    def react_to_text(self, text: str):
+        """Briefly pulse neural readout when SARA generates a response."""
+        preview = (text[:28] + "...") if len(text) > 28 else text
+        preview = preview.replace("\n", " ")
+        self._hud_bottom.configure(text=f"[ TX: {preview} ]", text_color=Theme.CYAN_ACCENT)

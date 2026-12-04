@@ -5,6 +5,7 @@ Default voice: en-US-AvaNeural (High-Quality Female Neural Voice)
 """
 
 import asyncio
+import re
 import threading
 import tempfile
 import os
@@ -92,6 +93,22 @@ class EdgeTTSEngine(BaseTTSEngine):
         """Ensure voice remains SARA female voice."""
         return self.set_profile("default")
 
+    @staticmethod
+    def clean_for_speech(text: str) -> str:
+        """Strip markdown, URLs, and symbols so chat responses sound natural when spoken."""
+        if not text:
+            return ""
+        cleaned = re.sub(r"```[\s\S]*?```", " code block omitted ", text)
+        cleaned = re.sub(r"`([^`]+)`", r"\1", cleaned)
+        cleaned = re.sub(r"https?://\S+", "", cleaned)
+        cleaned = re.sub(r"[*_~#>|◈●⚡🎙🔴🔊]+", " ", cleaned)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        # Keep spoken chat concise (max ~500 chars) so TTS doesn't drone on
+        if len(cleaned) > 500:
+            cut = cleaned[:500].rsplit(".", 1)[0]
+            cleaned = (cut + ".") if len(cut) > 100 else cleaned[:500] + "..."
+        return cleaned
+
     def speak(
         self,
         text: str,
@@ -103,7 +120,10 @@ class EdgeTTSEngine(BaseTTSEngine):
         Tries Edge TTS (online, high quality) first; falls back to Windows SAPI5 / pyttsx3 (offline) on failure.
         Calls on_start() before playback and on_complete() after.
         """
-        if not text or not text.strip():
+        text = self.clean_for_speech(text)
+        if not text:
+            if on_complete:
+                on_complete()
             return
 
         if self._is_speaking:
